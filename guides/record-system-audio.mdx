@@ -1,0 +1,56 @@
+---
+title: 'Record System Audio'
+description: 'How to record everything playing on your Mac using BlackHole and a Multi-Output Device.'
+---
+
+BlackHole combined with a Multi-Output Device lets you record all system audio — music, video, browser tabs, any app — while still hearing it through your speakers. The Multi-Output Device sends audio to both your speakers and BlackHole simultaneously, so your DAW can capture it with zero additional latency.
+
+## Prerequisites
+
+- BlackHole installed (2ch version is sufficient for stereo recording)
+- A DAW such as GarageBand, Logic Pro, Reaper, or Audacity
+
+## Setup
+
+<Steps>
+  <Step title="Open Audio MIDI Setup">
+    Open **Finder** → **Applications** → **Utilities** → **Audio MIDI Setup**. You can also search for it with Spotlight (`Cmd + Space`, then type "Audio MIDI Setup").
+  </Step>
+  <Step title="Create a Multi-Output Device">
+    Click the **+** button at the bottom left of the Audio Devices window and choose **Create Multi-Output Device**. A new entry called "Multi-Output Device" will appear in the sidebar.
+  </Step>
+  <Step title="Add your output devices">
+    In the device list on the right, check both:
+    - Your normal output device (e.g., **Built-in Output**, external speakers, or headphones)
+    - **BlackHole 2ch** (or whichever channel count you installed)
+
+    Both must be checked for audio to flow to your speakers and to BlackHole at the same time.
+  </Step>
+  <Step title="Set Built-in Output as the Master Device">
+    Make sure **Built-in Output** is listed at the top of the device list and is selected as the **Master Device** (clock source). You can reorder devices by dragging them. The Master Device controls the clock for all other devices in the group.
+
+    <Note>
+      Built-in Output must be listed first and set as the Master Device. If another device (such as BlackHole or AirPods) is the clock source, audio drift and glitching may occur over time.
+    </Note>
+  </Step>
+  <Step title="Set the Multi-Output Device as system output">
+    Right-click the **Multi-Output Device** entry in the sidebar and select **Use This Device For Sound Output**. macOS will now route all system audio through the Multi-Output Device, which passes it to both your speakers and BlackHole.
+  </Step>
+  <Step title="Set your DAW input to BlackHole">
+    Open your DAW (GarageBand, Logic Pro, etc.) and navigate to its audio preferences or settings. Set the **input device** to **BlackHole 2ch**.
+  </Step>
+  <Step title="Create a new track and assign the input">
+    Create a new audio track in your DAW. Set the track's input to receive from **channels 1-2** from BlackHole. This maps to BlackHole's stereo output.
+  </Step>
+  <Step title="Play audio and record">
+    Play audio from any application on your Mac — a browser, media player, or another app — then hit record in your DAW. The DAW will capture everything routed through BlackHole.
+  </Step>
+</Steps>
+
+<Warning>
+  Multi-Output Device volume cannot be changed using the system volume slider. macOS does not support volume control for Multi-Output Devices. To adjust volume, change the level of individual devices directly in Audio MIDI Setup.
+</Warning>
+
+<Tip>
+  Enable **Drift Correction** on all devices in the Multi-Output Device list except the Master Device. This prevents audio glitching and timing drift during long recording sessions. To enable it, check the **Drift Correction** checkbox next to each non-master device in Audio MIDI Setup.
+</Tip>

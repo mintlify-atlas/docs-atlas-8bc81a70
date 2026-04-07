@@ -1,0 +1,111 @@
+---
+title: "Customizing BlackHole"
+description: "Customize BlackHole's channel count, sample rates, latency, driver name, and bundle ID using preprocessor constants."
+---
+
+BlackHole exposes a set of C preprocessor constants that you can override at build time to change the driver's name, bundle ID, channel count, sample rates, latency, and device visibility. Pass overrides to `xcodebuild` using `GCC_PREPROCESSOR_DEFINITIONS`.
+
+## Passing constants to xcodebuild
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kSomeConstant=value'
+```
+
+<Note>
+  Escape quotation marks when passing string values with `xcodebuild`. See the rename example below for the correct quoting syntax.
+</Note>
+
+## Constants reference
+
+### Identity constants
+
+These constants control the driver name and bundle identifier registered with macOS.
+
+| Constant | Default | Description |
+|---|---|---|
+| `kDriver_Name` | `"BlackHole"` | The driver name string used internally and as a prefix for device UIDs. |
+| `kPlugIn_BundleID` | `"audio.existential.BlackHole2ch"` | The bundle identifier for the HAL plug-in. Must match the Xcode target's `PRODUCT_BUNDLE_IDENTIFIER`. |
+| `kPlugIn_Icon` | `"BlackHole.icns"` | The icon file name used in Audio MIDI Setup. |
+
+### Device 1 constants
+
+| Constant | Default | Description |
+|---|---|---|
+| `kDevice_Name` | `"BlackHole %ich"` | Display name for the primary device. The `%i` is replaced by the channel count at runtime. |
+| `kDevice_IsHidden` | `false` | When `true`, hides the device from normal enumeration. |
+| `kDevice_HasInput` | `true` | When `true`, the device exposes an input stream. |
+| `kDevice_HasOutput` | `true` | When `true`, the device exposes an output stream. |
+
+### Device 2 (mirror) constants
+
+| Constant | Default | Description |
+|---|---|---|
+| `kDevice2_Name` | `"BlackHole %ich 2"` | Display name for the mirror device. The `%i` is replaced by the channel count at runtime. |
+| `kDevice2_IsHidden` | `true` | When `true`, hides the mirror device from normal enumeration. Defaults to hidden. |
+| `kDevice2_HasInput` | `true` | When `true`, the mirror device exposes an input stream. |
+| `kDevice2_HasOutput` | `true` | When `true`, the mirror device exposes an output stream. |
+
+### Audio constants
+
+| Constant | Default | Description |
+|---|---|---|
+| `kNumber_Of_Channels` | `2` | Number of audio channels for both input and output streams. |
+| `kLatency_Frame_Size` | `0` | Additional latency in frames added to the ring buffer. Maximum value is 65536. Useful with high channel counts. |
+| `kSampleRates` | `8000, 16000, 24000, 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000, 705600, 768000` | Comma-separated list of supported sample rates in Hz. |
+| `kEnableVolumeControl` | `true` | When `true`, exposes master input and output volume controls. |
+| `kCanBeDefaultDevice` | `true` | When `true`, the device can be selected as the system default audio device. |
+| `kCanBeDefaultSystemDevice` | `true` | When `true`, the device can be selected as the system default output for alerts and sounds. |
+
+## Renaming BlackHole
+
+To ship a custom-branded driver, you must change `kDriver_Name`, `kPlugIn_BundleID`, and `kPlugIn_Icon` together. The bundle ID set via `kPlugIn_BundleID` must also match `PRODUCT_BUNDLE_IDENTIFIER` passed to `xcodebuild`.
+
+```bash
+driverName="BlackHole"
+bundleID="audio.existential.BlackHole"
+icon="BlackHole.icns"
+
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  PRODUCT_BUNDLE_IDENTIFIER=$bundleID \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS
+  kDriver_Name=\"'$driverName'\"
+  kPlugIn_BundleID=\"'$bundleID'\"
+  kPlugIn_Icon=\"'$icon'\"'
+```
+
+<Warning>
+  `kPlugIn_BundleID` must exactly match `PRODUCT_BUNDLE_IDENTIFIER`. A mismatch causes the HAL to reject the plug-in at load time.
+</Warning>
+
+## Setting custom channel count and latency
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=16'
+```
+
+To add latency (for example, 512 frames):
+
+```bash
+GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=64 kLatency_Frame_Size=512'
+```
+
+<Warning>
+  High channel counts combined with high sample rates may cause performance issues. For example, 256 channels at 192 kHz requires significant CPU and memory bandwidth. Test on the target hardware before shipping.
+</Warning>
+
+## Setting custom sample rates
+
+Pass a comma-separated list of sample rates in Hz:
+
+```bash
+GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kSampleRates=44100,48000'
+```
+
+This restricts the device to only 44100 Hz and 48000 Hz, which can improve compatibility with applications that do not handle unexpected sample rates well.

@@ -1,0 +1,98 @@
+---
+title: "FAQ"
+description: "Frequently asked questions about BlackHole."
+---
+
+<AccordionGroup>
+
+  <Accordion title="Why isn't BlackHole showing up in the Applications folder?">
+    BlackHole is a virtual audio loopback **driver**, not a regular application. It installs into `/Library/Audio/Plug-Ins/HAL/` and is managed by the macOS Core Audio server.
+
+    You will find it listed in:
+    - **Audio MIDI Setup** (`/Applications/Utilities/Audio MIDI Setup.app`)
+    - **System Settings → Sound** (under Input and Output device lists)
+    - Any DAW or audio application that enumerates audio devices
+
+    It will never appear in the Applications folder or in Launchpad.
+  </Accordion>
+
+  <Accordion title="How can I listen to audio and use BlackHole at the same time?">
+    Set up a **Multi-Output Device** in Audio MIDI Setup that combines BlackHole with your speakers or headphones. This lets macOS send audio to both simultaneously — your speakers play the audio while BlackHole passes it to a recording or processing application.
+
+    See the [Multi-Output Device guide](/guides/multi-output-device) for step-by-step instructions.
+  </Accordion>
+
+  <Accordion title="What bit depth does BlackHole use, and can I change it?">
+    BlackHole uses **32-bit float** throughout the signal path. This is the native format of macOS Core Audio at the system level and provides the broadest compatibility with audio applications.
+
+    Key points:
+    - 32-bit float is **lossless for audio up to 24-bit integer** — the mantissa of a 32-bit float exactly represents any 24-bit integer value.
+    - All standard consumer and professional formats (16-bit CD, 24-bit studio) pass through without any loss of precision.
+    - The bit depth is not a configurable build constant; changing it would require modifying the Core Audio stream format in the driver source.
+
+    All applications that can play or record audio on macOS can work with BlackHole without any bit depth adjustment on the BlackHole side.
+  </Accordion>
+
+  <Accordion title="How can I change the volume of a Multi-Output device?">
+    macOS does not support changing the master volume of a Multi-Output device directly — the system volume slider is disabled when a Multi-Output device is selected as output.
+
+    Workarounds:
+    - Set the volume of **individual member devices** inside Audio MIDI Setup by selecting each sub-device.
+    - Use a third-party utility such as [MultiSoundChanger](https://github.com/rlxone/MultiSoundChanger) or [BackgroundMusic](https://github.com/kyleneideck/BackgroundMusic), which can control volume on aggregate and multi-output devices.
+  </Accordion>
+
+  <Accordion title="Why is nothing playing through BlackHole?">
+    Work through these checks in order:
+
+    1. **Microphone permissions** — Open **System Settings → Privacy & Security → Microphone** and confirm that your DAW or recording application has microphone access. Without this permission macOS blocks the app from reading the BlackHole input stream.
+
+    2. **Volume levels** — Open **Audio MIDI Setup**, select the BlackHole device, and verify that the input and output volume faders are at maximum (1.0) and that mute is not enabled.
+
+    3. **Multi-Output device configuration** — If you are routing through a Multi-Output device, macOS requires that **Built-in Output** is enabled and listed as the **top (primary) device** in the Multi-Output's device list. If it is missing or not at the top, audio may not flow correctly.
+  </Accordion>
+
+  <Accordion title="Why is audio glitching after several minutes with a multi-output or aggregate device?">
+    Clock drift between devices in a multi-output or aggregate setup causes the buffers to slowly go out of sync, eventually producing glitches, dropouts, or clicks.
+
+    **Solution:** Enable **Drift Correction** for every device in the aggregate or multi-output **except** the Clock Source (also called the Master Device or Primary Device). You can toggle drift correction per-device in the Audio MIDI Setup device configuration panel.
+
+    Only one device should be the clock source; all others should have drift correction on.
+  </Accordion>
+
+  <Accordion title="Why is the installer failing?">
+    Certain macOS versions have a known issue where `.pkg` installer packages fail when opened from specific folders (most commonly the Downloads folder).
+
+    **Fix:** Move the `.pkg` file from your Downloads folder to your Desktop (or any other location) and double-click it again to re-run the installer.
+  </Accordion>
+
+  <Accordion title="What apps don't work with Multi-Output devices?">
+    Multi-Output devices have known compatibility issues with some applications that bypass the standard Core Audio device selection. The following apps are known to not work correctly with Multi-Output devices:
+
+    - Apple Podcasts
+    - Apple Messages
+    - HDHomeRun
+
+    If you discover another incompatible application, please [open an issue](https://github.com/ExistentialAudio/BlackHole/issues) on GitHub.
+  </Accordion>
+
+  <Accordion title="AirPods with an Aggregate or Multi-Output device is not working.">
+    AirPods switch their microphone to a low sample rate (typically 16 kHz) when the microphone is active, which is incompatible with being the primary/clock device in an Aggregate or Multi-Output setup.
+
+    **Solution:** Do **not** use AirPods as the primary (clock) device. Instead, use one of:
+    - **Built-in Output** (you can mute it so you don't hear it through the speakers)
+    - **BlackHole 2ch** as the primary device
+
+    <Note>
+      BlackHole 16ch cannot be used as the primary device in this scenario because macOS requires the primary device to have 2 channels.
+    </Note>
+
+    For more detail, see the [related GitHub discussion](https://github.com/ExistentialAudio/BlackHole/issues/146).
+  </Accordion>
+
+  <Accordion title="Can I integrate BlackHole into my app?">
+    BlackHole is licensed under **GPL-3.0**. You can include or distribute BlackHole in your application as long as your application is also licensed under GPL-3.0 and its source code is made available under those terms.
+
+    For all other licensing arrangements — including proprietary or commercial applications — please contact [Existential Audio](mailto:devinroth@existential.audio) to request a commercial license.
+  </Accordion>
+
+</AccordionGroup>

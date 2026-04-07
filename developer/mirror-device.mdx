@@ -1,0 +1,93 @@
+---
+title: "Mirror device"
+description: "Configure BlackHole's hidden mirror device to create separate input-only and output-only virtual audio devices."
+---
+
+## Overview
+
+BlackHole registers two virtual audio devices with the macOS HAL. Both devices share the same internal ring buffer — audio written to either device's output is readable from either device's input. This mirroring is transparent: there is no additional copying or conversion.
+
+By default:
+
+- **Device 1** is visible, with both input and output streams.
+- **Device 2** (the mirror) is hidden. It still exists and can be accessed programmatically, but it does not appear in Audio MIDI Setup or the Sound preferences pane.
+
+## Why use the mirror device?
+
+Some applications can only open a device as either an input or an output, not both simultaneously. By exposing Device 1 as input-only and Device 2 as output-only (or vice versa), you give those applications a clean, unambiguous interface while still routing audio between them through the shared ring buffer.
+
+## Controlling the mirror device
+
+Six preprocessor constants govern the visibility and stream configuration of both devices:
+
+| Constant | Default | Controls |
+|---|---|---|
+| `kDevice_IsHidden` | `false` | Whether Device 1 is hidden from normal enumeration |
+| `kDevice_HasInput` | `true` | Whether Device 1 exposes an input stream |
+| `kDevice_HasOutput` | `true` | Whether Device 1 exposes an output stream |
+| `kDevice2_IsHidden` | `true` | Whether Device 2 is hidden from normal enumeration |
+| `kDevice2_HasInput` | `true` | Whether Device 2 exposes an input stream |
+| `kDevice2_HasOutput` | `true` | Whether Device 2 exposes an output stream |
+
+Pass overrides at build time with `GCC_PREPROCESSOR_DEFINITIONS`. See [Customizing BlackHole](/developer/customization) for the general pattern.
+
+## Example: separate input and output devices
+
+To create one device with input only and a second device with output only:
+
+```c
+// Device 1 — input only, visible
+kDevice_IsHidden=false
+kDevice_HasInput=true
+kDevice_HasOutput=false
+
+// Device 2 (mirror) — output only, visible
+kDevice2_IsHidden=false
+kDevice2_HasInput=false
+kDevice2_HasOutput=true
+```
+
+Pass these as `xcodebuild` flags:
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS
+  kDevice_HasOutput=false
+  kDevice2_IsHidden=false
+  kDevice2_HasInput=false'
+```
+
+With this configuration, users see two devices: one that only accepts input and one that only accepts output. Audio sent to the output device arrives on the input device because they share the same ring buffer.
+
+## Example: fully visible mirror
+
+When `kDevice2_IsHidden=false` and both input and output are enabled on both devices, a second BlackHole appears in Audio MIDI Setup that is functionally identical to the first. Both devices read and write the same buffer — outputs from either device feed the inputs of both devices.
+
+## Accessing hidden devices programmatically
+
+Hidden devices do not appear in the standard device enumeration list returned by `kAudioHardwarePropertyDevices`. To obtain a hidden device's `AudioObjectID` from its UID, use the `kAudioHardwarePropertyTranslateUIDToDevice` property:
+
+```c
+AudioObjectPropertyAddress addr = {
+    kAudioHardwarePropertyTranslateUIDToDevice,
+    kAudioObjectPropertyScopeGlobal,
+    kAudioObjectPropertyElementMain
+};
+
+CFStringRef uid = CFSTR("BlackHole2ch_UID");
+UInt32 size = sizeof(AudioObjectID);
+AudioObjectID deviceID = kAudioObjectUnknown;
+
+AudioObjectGetPropertyData(
+    kAudioObjectSystemObject,
+    &addr,
+    sizeof(uid), &uid,
+    &size, &deviceID
+);
+```
+
+<Tip>
+  Hiding the mirror device while using it behind the scenes gives users a cleaner experience. From the user's perspective, they see only a single input device. In your application, you can open the hidden output device to feed audio into the same ring buffer without exposing an extra device in the system UI.
+</Tip>

@@ -1,0 +1,51 @@
+---
+title: 'Route Audio Between Applications'
+description: 'Send audio output from one application directly into another as input.'
+---
+
+BlackHole acts as a virtual audio cable. Set one application's output to BlackHole, and another application's input to BlackHole — audio flows from the first app directly into the second with zero additional latency. No physical cables, no analog conversion, no quality loss.
+
+## How it works
+
+BlackHole appears as a standard audio device in macOS. Whatever audio is sent to BlackHole's output is immediately available on BlackHole's input. Any application that lets you choose an audio device can participate — DAWs, video call apps, streaming software, screen recorders, and more.
+
+## Setup
+
+<Steps>
+  <Step title="Configure the sending application's output">
+    In the **sending application**, open its audio settings or preferences and set the **output device** to **BlackHole Xch** — where X is the channel count of the version you installed (2, 16, or 64). The exact location of this setting varies by app:
+    - DAWs: usually under Preferences → Audio → Output Device
+    - System-wide: System Settings → Sound → Output
+  </Step>
+  <Step title="Choose your output channels">
+    Configure the sending application to output to the channels you want to use. For a simple stereo signal, channels 1-2 is standard.
+  </Step>
+  <Step title="Configure the receiving application's input">
+    In the **receiving application**, open its audio settings and set the **input device** to **BlackHole Xch** (same version as above).
+  </Step>
+  <Step title="Choose matching input channels">
+    Set the receiving application to read from the same channels the sending application is writing to. If the sending app outputs to channels 3-4, the receiving app must be configured to read from channels 3-4.
+  </Step>
+</Steps>
+
+<Warning>
+  Channels must match exactly. If the sending application outputs to channels 3-4 but the receiving application reads from channels 1-2, no audio will come through. Verify both ends are configured to use the same channel pair.
+</Warning>
+
+<Tip>
+  Use BlackHole 16ch or higher if you need to route multiple applications independently at the same time. For example, a DAW on channels 1-2, a browser on channels 3-4, and a media player on channels 5-6 — each receiving app can listen to its own dedicated channel pair without cross-talk.
+</Tip>
+
+## Common use cases
+
+**DAW to video call**
+
+Route a DAW (Logic Pro, GarageBand, Reaper) into Zoom, Google Meet, FaceTime, or Skype. Set the DAW's output to BlackHole, then set BlackHole as the microphone input in the video call app. The other participants will hear your DAW's output instead of your physical microphone.
+
+**DAW to OBS for livestreaming**
+
+Route processed audio from a DAW directly into OBS Studio for a live stream. Set the DAW output to BlackHole, then add an **Audio Input Capture** source in OBS and select BlackHole as the device.
+
+**App to recorder**
+
+Capture the audio output of any single application — a browser, a podcast player, a game — by routing it to BlackHole and recording in Audacity, QuickTime, or any DAW. This isolates one app's audio without capturing the entire system.

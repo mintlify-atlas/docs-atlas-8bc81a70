@@ -1,0 +1,190 @@
+---
+title: "CI/CD and automated builds"
+description: "Automate BlackHole builds, installer creation, code signing, and notarization using the provided shell scripts."
+---
+
+## Overview
+
+The repository ships two shell scripts that automate the full release pipeline:
+
+- `Installer/create_installer.sh` — builds multiple channel variants, signs them, packages them as `.pkg` files, and optionally notarizes and staples them for distribution.
+- `Uninstaller/create_uninstaller.sh` — builds signed, notarizable uninstaller packages for each channel variant.
+
+Both scripts must be run from the **repo root directory**, not from within the `Installer/` or `Uninstaller/` subdirectory.
+
+## Prerequisites
+
+- An Apple Developer account with a valid signing identity
+- Your **Developer Team ID** (find it at [developer.apple.com/account](https://developer.apple.com/account) under Membership)
+- A `notarytool` keychain profile created with `xcrun notarytool store-credentials`
+
+## Installer script configuration
+
+Open `Installer/create_installer.sh` and update the four variables at the top before running:
+
+```bash
+driverName="BlackHole"
+devTeamID="Q5C99V536K" # ⚠️ Replace this with your own developer team ID
+notarize=true          # To skip notarization, set this to false
+notarizeProfile="notarize" # ⚠️ Replace this with your own notarytool keychain profile name
+```
+
+| Variable | Description |
+|---|---|
+| `driverName` | Name prefix for the driver and output packages. The channel count suffix is appended automatically (e.g., `BlackHole2ch`). |
+| `devTeamID` | Your Apple Developer Team ID used for code signing and notarization. |
+| `notarize` | Set to `true` to submit each package to Apple for notarization and staple the ticket. Set to `false` to skip. |
+| `notarizeProfile` | The keychain profile name you created with `xcrun notarytool store-credentials`. |
+
+<Warning>
+  Replace `devTeamID` with your own Apple Developer Team ID before running the script. Using the default value `Q5C99V536K` will cause signing to fail unless you happen to share that Team ID.
+</Warning>
+
+<Info>
+  Set `notarize=false` during development to skip the notarization step and speed up the build loop. Re-enable it for release builds.
+</Info>
+
+## What the script builds
+
+The script iterates over five channel counts — `2 16 64 128 256` — and produces a separate signed installer package for each:
+
+```
+Installer/BlackHole2ch-0.6.1.pkg
+Installer/BlackHole16ch-0.6.1.pkg
+Installer/BlackHole64ch-0.6.1.pkg
+Installer/BlackHole128ch-0.6.1.pkg
+Installer/BlackHole256ch-0.6.1.pkg
+```
+
+The version number is read from the `VERSION` file in the repo root.
+
+## Build pipeline steps
+
+<Steps>
+  <Step title="Validate the working directory">
+    The script checks for `BlackHole.xcodeproj` in the current directory and exits if it is not found:
+
+    ```bash
+    if [ ! -d BlackHole.xcodeproj ]; then
+        echo "This script must be run from the BlackHole repo root folder."
+        exit 1
+    fi
+    ```
+
+    Run the script from the repo root:
+
+    ```bash
+    cd /path/to/BlackHole
+    ./Installer/create_installer.sh
+    ```
+  </Step>
+  <Step title="Build each channel variant with xcodebuild">
+    For each channel count, the script calls `xcodebuild` with the channel-specific bundle ID and preprocessor constants:
+
+    ```bash
+    xcodebuild \
+      -project BlackHole.xcodeproj \
+      -configuration Release \
+      -target BlackHole CONFIGURATION_BUILD_DIR=build \
+      PRODUCT_BUNDLE_IDENTIFIER=$bundleID \
+      GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS 
+      kNumber_Of_Channels='$channels' 
+      kPlugIn_BundleID=\"'$bundleID'\" 
+      kDriver_Name=\"'$driverName'\"'
+    ```
+
+    After building, a new UUID is generated with `uuidgen` and substituted into the driver's `Info.plist` to give each variant a unique plug-in UUID.
+  </Step>
+  <Step title="Sign the driver bundle with codesign">
+    The compiled `.driver` bundle is signed with the hardened runtime option:
+
+    ```bash
+    codesign \
+      --force \
+      --deep \
+      --options runtime \
+      --sign $devTeamID \
+      Installer/root/$driverBundleName
+    ```
+  </Step>
+  <Step title="Create a component package with pkgbuild">
+    `pkgbuild` packages the signed driver bundle and installs it to the HAL plug-ins directory:
+
+    ```bash
+    pkgbuild \
+      --sign $devTeamID \
+      --root Installer/root \
+      --scripts Installer/Scripts \
+      --install-location /Library/Audio/Plug-Ins/HAL \
+      "Installer/$driverName.pkg"
+    ```
+
+    Pre-install and post-install scripts in `Installer/Scripts/` handle any setup and cleanup (for example, restarting CoreAudio).
+  </Step>
+  <Step title="Create the installer with productbuild">
+    `productbuild` wraps the component package in a full installer with welcome, license, and conclusion pages:
+
+    ```bash
+    productbuild \
+      --sign $devTeamID \
+      --distribution distribution.xml \
+      --resources . \
+      --package-path $driverName.pkg $installerPkgName
+    ```
+
+    The distribution XML targets macOS 10.10 and supports both `x86_64` and `arm64` architectures.
+  </Step>
+  <Step title="Notarize and staple (optional)">
+    When `notarize=true`, the script submits the installer to Apple's notarization service and waits for approval:
+
+    ```bash
+    xcrun \
+      notarytool submit $installerPkgName \
+      --team-id $devTeamID \
+      --progress \
+      --wait \
+      --keychain-profile $notarizeProfile
+
+    xcrun stapler staple $installerPkgName
+    ```
+
+    The `--wait` flag blocks until Apple returns a result. The ticket is then stapled to the package so it passes Gatekeeper checks without a network connection.
+  </Step>
+</Steps>
+
+## Running the installer script
+
+```bash
+cd /path/to/BlackHole
+./Installer/create_installer.sh
+```
+
+## Running the uninstaller script
+
+The `Uninstaller/create_uninstaller.sh` script builds uninstaller packages for the same five channel counts. It uses the same `devTeamID`, `notarize`, and `notarizeProfile` variables at the top of the file.
+
+```bash
+cd /path/to/BlackHole
+./Uninstaller/create_uninstaller.sh
+```
+
+Each uninstaller package runs a `postinstall` script that removes the driver bundle and restarts CoreAudio. The script is generated dynamically for each channel variant — here is the 2ch example:
+
+```bash
+#!/bin/bash
+
+file="/Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver"
+
+if [ -d "$file" ] ; then
+    rm -R "$file"
+    killall coreaudiod
+fi
+```
+
+<Note>
+  The postinstall script runs as root during package installation, so `sudo` is not needed.
+</Note>
+
+<Note>
+  BlackHole is licensed under GPL-3.0. If you are integrating BlackHole into a non-GPL project, you must obtain a commercial license. Contact [devinroth@existential.audio](mailto:devinroth@existential.audio) to request one.
+</Note>

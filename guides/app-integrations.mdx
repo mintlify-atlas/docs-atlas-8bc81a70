@@ -1,0 +1,151 @@
+---
+title: 'App Integrations'
+description: 'Step-by-step guides for using BlackHole with popular audio and video applications.'
+---
+
+BlackHole works with any macOS application that lets you select an audio input or output device. The general pattern is always the same: set one app's output to BlackHole, and another app's input to BlackHole. The sections below walk through specific app combinations.
+
+<Tip>
+  Most applications expose audio device selection under **Preferences → Audio** or **Settings → Audio**. If you don't see it immediately, check for a dedicated "Audio/Video" section or look in the device's system-level sound settings.
+</Tip>
+
+<AccordionGroup>
+  <Accordion title="Logic Pro X">
+    Logic Pro X is a professional DAW that supports custom audio device routing. Use it to send processed audio directly into video call apps or streaming software.
+
+    **Logic Pro X → FaceTime**
+
+    <Steps>
+      <Step title="Set Logic Pro X output to BlackHole">
+        In Logic Pro X, go to **Logic Pro → Preferences → Audio**. Set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set FaceTime microphone to BlackHole">
+        Open FaceTime, go to **FaceTime → Preferences → Video** (or **Audio** depending on macOS version), and set the **Microphone** to **BlackHole 2ch**. FaceTime will now receive whatever Logic Pro is sending as if it were a microphone input.
+      </Step>
+    </Steps>
+
+    **Logic Pro X → Zoom**
+
+    <Steps>
+      <Step title="Set Logic Pro X output to BlackHole">
+        In Logic Pro X, go to **Logic Pro → Preferences → Audio** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Zoom microphone to BlackHole">
+        Open Zoom, go to **Zoom → Preferences → Audio**, and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+
+    **Logic Pro X → Google Meet**
+
+    <Steps>
+      <Step title="Set Logic Pro X output to BlackHole">
+        In Logic Pro X, go to **Logic Pro → Preferences → Audio** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Google Meet microphone to BlackHole">
+        In Google Meet, click the three-dot menu → **Settings → Audio**, and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+
+    **Logic Pro X → Skype**
+
+    <Steps>
+      <Step title="Set Logic Pro X output to BlackHole">
+        In Logic Pro X, go to **Logic Pro → Preferences → Audio** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Skype microphone to BlackHole">
+        In Skype, go to **Skype → Preferences → Audio/Video** and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="GarageBand">
+    GarageBand supports custom audio input and output devices and can route its output into video call or conferencing apps via BlackHole.
+
+    **GarageBand → FaceTime**
+
+    <Steps>
+      <Step title="Set GarageBand output to BlackHole">
+        In GarageBand, go to **GarageBand → Preferences → Audio/MIDI**. Set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set FaceTime microphone to BlackHole">
+        Open FaceTime, go to **FaceTime → Preferences**, and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+
+    **GarageBand → Zoom**
+
+    <Steps>
+      <Step title="Set GarageBand output to BlackHole">
+        In GarageBand, go to **GarageBand → Preferences → Audio/MIDI** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Zoom microphone to BlackHole">
+        Open Zoom, go to **Zoom → Preferences → Audio**, and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+
+    **GarageBand → Google Meet**
+
+    <Steps>
+      <Step title="Set GarageBand output to BlackHole">
+        In GarageBand, go to **GarageBand → Preferences → Audio/MIDI** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Google Meet microphone to BlackHole">
+        In Google Meet, click the three-dot menu → **Settings → Audio** and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+
+    **GarageBand → Skype**
+
+    <Steps>
+      <Step title="Set GarageBand output to BlackHole">
+        In GarageBand, go to **GarageBand → Preferences → Audio/MIDI** and set the **Output Device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Set Skype microphone to BlackHole">
+        In Skype, go to **Skype → Preferences → Audio/Video** and set the **Microphone** to **BlackHole 2ch**.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Audacity">
+    Audacity can record directly from BlackHole, making it an easy way to capture system audio or the output of any application without a DAW.
+
+    <Steps>
+      <Step title="Set the source app's output to BlackHole">
+        In the application you want to record from, set its **output device** to **BlackHole 2ch** (or whichever channel count you have installed). For system-wide audio capture, set your Mac's system output to BlackHole (or use a Multi-Output Device so you can still hear audio).
+      </Step>
+      <Step title="Set Audacity's recording device to BlackHole">
+        Open Audacity. In the toolbar at the top, click the **Recording Device** dropdown (the microphone icon) and select **BlackHole 2ch**.
+      </Step>
+      <Step title="Record">
+        Click the **Record** button (or press `R`). Audacity will capture everything sent to BlackHole from the source application.
+      </Step>
+    </Steps>
+
+    <Note>
+      If Audacity cannot access BlackHole, check **System Settings → Privacy & Security → Microphone** and make sure Audacity has microphone access enabled.
+    </Note>
+  </Accordion>
+
+  <Accordion title="OBS / Streaming">
+    OBS Studio can receive audio from BlackHole as an audio input source. This lets you route a DAW, instrument, or any application's audio directly into a live stream or recording without going through a physical interface.
+
+    <Steps>
+      <Step title="Set your audio source's output to BlackHole">
+        In the application you want to stream audio from (a DAW, media player, browser, etc.), set the **output device** to **BlackHole 2ch**.
+      </Step>
+      <Step title="Add an Audio Input Capture source in OBS">
+        In OBS Studio, click the **+** button in the **Sources** panel and select **Audio Input Capture**. Give it a descriptive name (e.g., "BlackHole Input") and click **OK**.
+      </Step>
+      <Step title="Select BlackHole as the device">
+        In the Audio Input Capture properties dialog, set the **Device** to **BlackHole 2ch** and click **OK**. OBS will now capture audio from BlackHole and include it in your stream or recording mix.
+      </Step>
+      <Step title="Adjust levels in the Audio Mixer">
+        In the OBS **Audio Mixer** panel at the bottom, you will see your BlackHole Input source. Adjust its volume level and add any filters (such as a noise gate or compressor) as needed.
+      </Step>
+    </Steps>
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  If an application does not appear to support custom audio device selection, check whether it has a dedicated audio settings panel — some apps hide it in a sub-menu or a gear icon within the call screen. If the app truly does not support device selection, you can set BlackHole (or a Multi-Output Device containing BlackHole) as the system-wide output in **System Settings → Sound → Output**, which will force all apps to route through it.
+</Note>

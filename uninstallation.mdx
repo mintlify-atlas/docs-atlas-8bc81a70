@@ -1,0 +1,46 @@
+---
+title: "Uninstallation"
+description: "Remove BlackHole from your system using the uninstaller package or by manually deleting the driver bundle."
+---
+
+<Tabs>
+  <Tab title="Uninstaller package">
+    Download the uninstaller package for the BlackHole variant you want to remove and run it. The uninstaller will delete the driver bundle and restart CoreAudio automatically.
+
+    - [Download BlackHole 2ch Uninstaller](https://existential.audio/downloads/BlackHole2chUninstaller.pkg)
+    - [Download BlackHole 16ch Uninstaller](https://existential.audio/downloads/BlackHole16chUninstaller.pkg)
+    - [Download BlackHole 64ch Uninstaller](https://existential.audio/downloads/BlackHole64chUninstaller.pkg)
+
+    After the uninstaller runs, a system restart is the most reliable way to confirm the driver has been fully unloaded.
+  </Tab>
+  <Tab title="Manual">
+    <Warning>
+      The driver is installed in the root `/Library/Audio/Plug-Ins/HAL/` directory, not in your user library at `~/Library/`. Make sure you are targeting the correct path.
+    </Warning>
+
+    <Steps>
+      <Step title="Delete the driver bundle">
+        Run the following command in Terminal, replacing `X` with the channel count of the variant you want to remove (`2`, `16`, or `64`):
+
+        ```bash
+        sudo rm -R /Library/Audio/Plug-Ins/HAL/BlackHoleXch.driver
+        ```
+
+        For example, to remove BlackHole 2ch:
+
+        ```bash
+        sudo rm -R /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
+        ```
+      </Step>
+      <Step title="Restart CoreAudio">
+        Restart the CoreAudio daemon to unload the driver immediately, without a full system reboot:
+
+        ```bash
+        sudo killall -9 coreaudiod
+        ```
+
+        For the most reliable result — especially if CoreAudio does not release the driver cleanly — restart your Mac instead.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

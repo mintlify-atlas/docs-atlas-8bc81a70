@@ -1,0 +1,97 @@
+---
+title: "Supported Sample Rates"
+description: "All sample rates supported by BlackHole and guidance on selecting the right one."
+---
+
+BlackHole supports a wide range of sample rates, from telephony-grade 8 kHz all the way to audiophile-grade 768 kHz. The default build advertises every rate listed below and switches between them on demand.
+
+<Note>
+  The default BlackHole build supports all sample rates listed on this page. You only need to use `kSampleRates` if you want to restrict the device to a specific subset.
+</Note>
+
+---
+
+## Supported Sample Rates
+
+| Hz | kHz | Common Use Case |
+|---|---|---|
+| 8 000 | 8 kHz | Telephony, voice codecs (G.711) |
+| 16 000 | 16 kHz | Wideband voice, speech recognition |
+| 24 000 | 24 kHz | VoIP, speech synthesis, some streaming codecs |
+| 44 100 | 44.1 kHz | CD audio, music production, consumer streaming |
+| 48 000 | 48 kHz | Professional video/broadcast audio, podcast production |
+| 88 200 | 88.2 kHz | High-resolution music, 2× oversampling of 44.1 kHz |
+| 96 000 | 96 kHz | High-resolution audio, professional studio recording |
+| 176 400 | 176.4 kHz | 4× oversampling of 44.1 kHz, DXD masters |
+| 192 000 | 192 kHz | High-resolution studio mastering |
+| 352 800 | 352.8 kHz | 8× oversampling of 44.1 kHz, DSD128 equivalent PCM |
+| 384 000 | 384 kHz | 8× oversampling of 48 kHz, ultra-high-resolution archival |
+| 705 600 | 705.6 kHz | DSD256 equivalent PCM |
+| 768 000 | 768 kHz | Highest supported rate; specialized measurement / research use |
+
+---
+
+## Internal Bit Depth
+
+BlackHole uses **32-bit float** (IEEE 754 single precision) internally. This is the native format of macOS Core Audio at the system level and provides the broadest compatibility with audio applications without any intermediate conversion.
+
+32-bit float is **lossless for audio up to 24-bit integer** resolution — the mantissa of a 32-bit float can represent any 24-bit integer value exactly. All standard consumer and professional recording formats (16-bit, 24-bit) therefore pass through BlackHole without any loss of precision.
+
+---
+
+## Restricting Sample Rates at Build Time
+
+Use the `kSampleRates` preprocessor constant to limit which rates the device advertises. This can reduce confusion in host applications that enumerate every available rate.
+
+### Single rate
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kSampleRates=48000'
+```
+
+### Multiple rates (comma-separated)
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kSampleRates=44100,48000'
+```
+
+<Warning>
+  High sample rates combined with high channel counts can cause performance issues. For example, running 64 channels at 192 kHz requires significantly more memory bandwidth and CPU time than 2 channels at 48 kHz. Start conservatively and increase `kLatency_Frame_Size` if you encounter dropouts.
+</Warning>
+
+---
+
+## Choosing the Right Sample Rate
+
+<Tip>
+  For professional music production, **44.1 kHz** (CD/streaming delivery) or **48 kHz** (video/broadcast) covers the vast majority of workflows. Only move to higher rates if your specific application — such as oversampled mixing, mastering, or scientific measurement — genuinely requires it.
+</Tip>
+
+| Scenario | Recommended Rate |
+|---|---|
+| Podcast / voice recording | 44.1 kHz or 48 kHz |
+| Music production (streaming delivery) | 44.1 kHz |
+| Video production / broadcast | 48 kHz |
+| High-resolution music recording | 88.2 kHz or 96 kHz |
+| Mastering / oversampled processing | 176.4 kHz or 192 kHz |
+| DSD / specialized archival | 352.8 kHz – 768 kHz |
+
+---
+
+## Changing the Sample Rate at Runtime
+
+The sample rate can also be changed at any time from **Audio MIDI Setup** without rebuilding the driver:
+
+1. Open **Audio MIDI Setup** (`/Applications/Utilities/Audio MIDI Setup.app`).
+2. Select the BlackHole device in the left sidebar.
+3. Use the **Format** dropdown to choose the desired sample rate.
+
+<Note>
+  Changing the sample rate while audio is playing may cause a brief interruption as Core Audio restarts the I/O cycle.
+</Note>

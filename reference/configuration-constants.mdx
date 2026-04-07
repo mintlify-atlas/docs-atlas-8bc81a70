@@ -1,0 +1,148 @@
+---
+title: "Configuration Constants"
+description: "All preprocessor constants available to customize a BlackHole build."
+---
+
+BlackHole exposes a set of preprocessor constants that let you tailor every aspect of a build — from the driver name and bundle ID to channel count, latency, and sample rates. All constants are set at build time via `GCC_PREPROCESSOR_DEFINITIONS` using `xcodebuild`.
+
+## Usage
+
+Pass one or more constants as space-separated `KEY=VALUE` pairs inside the `GCC_PREPROCESSOR_DEFINITIONS` variable. Always prefix with `$GCC_PREPROCESSOR_DEFINITIONS` to preserve any defaults already set by Xcode:
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=16 kLatency_Frame_Size=512'
+```
+
+When supplying **string** values, escape the quotation marks:
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kDriver_Name=\"MyDriver\"'
+```
+
+---
+
+## Driver Identity
+
+These constants control how the driver identifies itself to macOS and in the audio device list.
+
+| Constant | Type | Default | Description |
+|---|---|---|---|
+| `kDriver_Name` | `string` | `"BlackHole"` | Human-readable name for the driver. Appears in Audio MIDI Setup and Sound preferences. Must be updated when building a custom-named fork. |
+| `kPlugIn_BundleID` | `string` | `"audio.existential.BlackHole2ch"` | Bundle identifier for the audio server plug-in. **Must match** the target's `PRODUCT_BUNDLE_IDENTIFIER`. |
+| `kPlugIn_Icon` | `string` | `"BlackHole.icns"` | Filename of the icon resource bundled with the driver. |
+| `kManufacturer_Name` | `string` | `"Existential Audio Inc."` | Manufacturer string reported to Core Audio. |
+
+### Renaming example
+
+To ship a fully rebranded driver, override all identity constants together and keep `PRODUCT_BUNDLE_IDENTIFIER` in sync:
+
+```bash
+driverName="MyDriver"
+bundleID="com.example.MyDriver"
+icon="MyDriver.icns"
+
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  PRODUCT_BUNDLE_IDENTIFIER=$bundleID \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS
+  kDriver_Name=\"'$driverName'\"
+  kPlugIn_BundleID=\"'$bundleID'\"
+  kPlugIn_Icon=\"'$icon'\"'
+```
+
+---
+
+## Device 1 Settings
+
+Device 1 is the primary visible device that appears in Audio MIDI Setup by default.
+
+| Constant | Type | Default | Description |
+|---|---|---|---|
+| `kDevice_Name` | `string` | `"BlackHole %ich"` | Display name of the primary device. The `%ich` format specifier is replaced with the channel count at runtime when `kHas_Driver_Name_Format` is `true`. |
+| `kDevice_IsHidden` | `bool` | `false` | When `true`, the primary device is hidden from normal audio device enumeration. Hidden devices can still be accessed via `kAudioHardwarePropertyTranslateUIDToDevice`. |
+| `kDevice_HasInput` | `bool` | `true` | Enables the input stream on the primary device. Set to `false` for an output-only device. |
+| `kDevice_HasOutput` | `bool` | `true` | Enables the output stream on the primary device. Set to `false` for an input-only device. |
+
+---
+
+## Device 2 (Mirror) Settings
+
+BlackHole includes a built-in mirror device — a second audio device whose inputs and outputs share the same ring buffer as Device 1. By default it is hidden, but it can be surfaced and configured independently.
+
+| Constant | Type | Default | Description |
+|---|---|---|---|
+| `kDevice2_Name` | `string` | `"BlackHole %ich 2"` | Display name of the mirror device. |
+| `kDevice2_IsHidden` | `bool` | `true` | When `true`, the mirror device is hidden from normal enumeration. Set to `false` to expose it as a second selectable device. |
+| `kDevice2_HasInput` | `bool` | `true` | Enables the input stream on the mirror device. |
+| `kDevice2_HasOutput` | `bool` | `true` | Enables the output stream on the mirror device. |
+
+### Input-only / output-only split
+
+A common pattern is to present one device that has only inputs and one that has only outputs, while keeping them wired to the same buffer:
+
+```bash
+GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS \
+  kDevice_IsHidden=false \
+  kDevice_HasInput=true \
+  kDevice_HasOutput=false \
+  kDevice2_IsHidden=false \
+  kDevice2_HasInput=false \
+  kDevice2_HasOutput=true'
+```
+
+Audio written to the output device is immediately readable from the input device and vice versa.
+
+<Note>
+  When `kDevice2_IsHidden=true` (the default), the mirror device is still accessible to apps that look it up by UID via `kAudioHardwarePropertyTranslateUIDToDevice`. This is useful for background routing scenarios where you want the user to see only one device.
+</Note>
+
+---
+
+## Audio Settings
+
+These constants control the signal characteristics of the driver.
+
+| Constant | Type | Default | Description |
+|---|---|---|---|
+| `kNumber_Of_Channels` | `integer` | `2` | Number of audio channels exposed by both the input and output streams. The official builds ship as 2ch, 16ch, and 64ch variants. |
+| `kLatency_Frame_Size` | `integer` | `0` | Additional latency, in frames, that the driver reports to Core Audio. Can delay audio internally by up to 65 536 frames. Useful when pairing a high channel count with downstream processing that needs extra buffering time. |
+| `kSampleRates` | `integer` or `list` | all supported rates | Restricts the device to one or more specific sample rates. Use a single integer for one rate or a comma-separated list for multiple. See [Supported Sample Rates](/reference/sample-rates) for all valid values. |
+| `kEnableVolumeControl` | `bool` | `true` | Exposes master input and output volume/mute controls on the device. |
+| `kCanBeDefaultDevice` | `bool` | `true` | Allows the device to be selected as the system default output or input device. |
+| `kCanBeDefaultSystemDevice` | `bool` | `true` | Allows the device to be selected as the system default device for UI sound effects and alerts. |
+
+### Channel count example
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=16'
+```
+
+<Warning>
+  High channel counts combined with high sample rates can exceed your CPU's real-time processing budget and cause audio dropouts. Start conservatively and test before deploying. Consider increasing `kLatency_Frame_Size` if you experience dropouts with large channel counts.
+</Warning>
+
+### Sample rate restriction example
+
+```bash
+GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS kSampleRates=44100,48000'
+```
+
+### Disabling default device eligibility
+
+If you are shipping BlackHole as a background routing device and do not want it to appear as a selectable default in System Settings, disable both flags:
+
+```bash
+GCC_PREPROCESSOR_DEFINITIONS='$GCC_PREPROCESSOR_DEFINITIONS \
+  kCanBeDefaultDevice=false \
+  kCanBeDefaultSystemDevice=false'
+```

@@ -1,0 +1,76 @@
+---
+title: "Installation"
+description: "Install BlackHole using the installer package from existential.audio or via Homebrew."
+---
+
+<Warning>
+  Close all running audio applications before installing BlackHole. Applications that are actively using the audio system can interfere with the installation.
+</Warning>
+
+<Tabs>
+  <Tab title="Installer package">
+    <Steps>
+      <Step title="Download the installer">
+        Go to [existential.audio/blackhole](https://existential.audio/blackhole) and download the installer package for the channel variant you need (2ch, 16ch, or 64ch).
+      </Step>
+      <Step title="Close audio applications">
+        Quit any running applications that use audio — DAWs, browsers playing audio, video conferencing tools, and similar programs.
+      </Step>
+      <Step title="Open the package and install">
+        Double-click the downloaded `.pkg` file and follow the on-screen prompts to complete the installation. The installer will copy the driver bundle to `/Library/Audio/Plug-Ins/HAL/`.
+
+        <Note>
+          If the installer fails, try moving the `.pkg` file to a different folder (for example, from Downloads to the Desktop) before opening it again. Certain macOS versions have a known issue where packages fail when launched from specific directories.
+        </Note>
+      </Step>
+      <Step title="Restart when prompted">
+        The installer will prompt you to restart your computer. A restart is required to fully load the driver.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Homebrew">
+    Install the channel variant you need using `brew install`. Multiple variants can coexist on the same system.
+
+    <CodeGroup>
+
+    ```bash BlackHole 2ch
+    brew install blackhole-2ch
+    ```
+
+    ```bash BlackHole 16ch
+    brew install blackhole-16ch
+    ```
+
+    ```bash BlackHole 64ch
+    brew install blackhole-64ch
+    ```
+
+    </CodeGroup>
+
+    After Homebrew finishes, restart CoreAudio to load the newly installed driver:
+
+    ```bash
+    sudo killall -9 coreaudiod
+    ```
+  </Tab>
+</Tabs>
+
+## Available variants
+
+| Variant | Homebrew formula | Channels |
+|---------|-----------------|----------|
+| BlackHole 2ch | `blackhole-2ch` | 2 |
+| BlackHole 16ch | `blackhole-16ch` | 16 |
+| BlackHole 64ch | `blackhole-64ch` | 64 |
+
+<Note>
+  Multiple BlackHole variants can be installed and used simultaneously. Each variant registers as a separate audio device and operates independently.
+</Note>
+
+## After installation
+
+BlackHole does not appear in the Applications folder — it is a virtual audio driver. After a successful install you will find it listed as an audio device in:
+
+- **Audio MIDI Setup** (open via Spotlight or `/Applications/Utilities/`)
+- **System Settings → Sound** (under input and output device lists)
+- Any audio application's device selector (DAWs, recording apps, video conferencing tools)

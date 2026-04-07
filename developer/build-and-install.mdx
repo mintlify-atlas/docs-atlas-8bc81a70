@@ -1,0 +1,83 @@
+---
+title: "Build and install"
+description: "Build BlackHole from source using Xcode and install it as a HAL audio driver."
+---
+
+## Prerequisites
+
+- macOS 10.10 Yosemite or newer
+- Xcode installed with macOS developer tools
+- Git
+
+## Clone the repository
+
+```bash
+git clone https://github.com/ExistentialAudio/BlackHole.git
+cd BlackHole
+```
+
+## Build
+
+### Using Xcode
+
+Open `BlackHole.xcodeproj` in Xcode and build the `BlackHole` target with **Product → Build** (or `Cmd+B`).
+
+### Using xcodebuild
+
+To build from the command line, run this from the repo root:
+
+```bash
+xcodebuild \
+  -project BlackHole.xcodeproj \
+  -configuration Release \
+  -target BlackHole CONFIGURATION_BUILD_DIR=build
+```
+
+The compiled driver bundle is output to the `build/` directory as `BlackHole.driver`.
+
+## Install
+
+<Steps>
+  <Step title="Build the BlackHole.xcodeproj target">
+    Build the project using Xcode or the `xcodebuild` command above. The output is a `.driver` bundle (for example, `BlackHole2ch.driver` for the 2-channel variant).
+  </Step>
+  <Step title="Copy the driver bundle to the HAL plug-ins directory">
+    Copy or move the built driver bundle to the system HAL plug-ins directory:
+
+    ```bash
+    sudo cp -R build/BlackHole.driver /Library/Audio/Plug-Ins/HAL/
+    ```
+
+    For a named variant (for example, 2-channel):
+
+    ```bash
+    sudo cp -R build/BlackHole.driver /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
+    ```
+  </Step>
+  <Step title="Restart CoreAudio">
+    Tell the system to reload audio drivers:
+
+    ```bash
+    sudo killall -9 coreaudiod
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  The install location is `/Library/Audio/Plug-Ins/HAL` — the root `/Library`, not your user library at `~/Library`. Installing to the wrong location will prevent the driver from loading.
+</Note>
+
+<Info>
+  After restarting CoreAudio, the BlackHole device should appear in **Audio MIDI Setup** (found in `/Applications/Utilities/`) and in **System Settings → Sound**. If the device does not appear, try restarting your Mac.
+</Info>
+
+## Uninstall manually
+
+To remove a driver you installed manually:
+
+```bash
+sudo rm -R /Library/Audio/Plug-Ins/HAL/BlackHole2ch.driver
+sudo killall -9 coreaudiod
+```
+
+Replace `BlackHole2ch` with the actual bundle name you installed.

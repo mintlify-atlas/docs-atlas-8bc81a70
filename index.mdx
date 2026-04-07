@@ -1,97 +1,81 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "BlackHole: Audio Loopback Driver"
+description: "A modern macOS virtual audio driver that routes audio between applications with zero added latency."
 ---
 
-## Setting up
+BlackHole is a free, open-source macOS virtual audio loopback driver. It creates virtual audio devices that let any application send audio to any other application — with no added latency. Use it to record system audio, stream from a DAW to a video call, or build custom audio pipelines.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install BlackHole via Homebrew or the downloadable installer package.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Record System Audio" icon="microphone" href="/guides/record-system-audio">
+    Capture everything playing on your Mac using a Multi-Output Device.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Route Between Apps" icon="arrow-right-arrow-left" href="/guides/route-between-apps">
+    Send audio from one application directly into another.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Developer Guide" icon="code" href="/developer/build-and-install">
+    Build from source, customize channel counts, and integrate into your own project.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is BlackHole?
 
-Everything you need to create world-class documentation.
+BlackHole implements Apple's **AudioServerPlugIn** API to register virtual audio devices on your Mac. When you set an application's output to BlackHole, that audio is written into a shared ring buffer. Any application reading from BlackHole as an input receives the same audio — with zero additional driver latency.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Zero latency" icon="bolt">
+    No added latency compared to physical audio hardware.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Up to 256 channels" icon="sliders">
+    Builds available with 2, 16, 64, 128, or 256 channels.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Wide sample rate support" icon="wave-sine">
+    From 8 kHz up to 768 kHz — covers every professional use case.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Apple Silicon native" icon="apple">
+    Universal binary for Intel and Apple Silicon Macs.
   </Card>
-</Columns>
+  <Card title="No kernel extensions" icon="shield-check">
+    Uses only Apple-sanctioned APIs. No SIP disabling needed.
+  </Card>
+  <Card title="Open source" icon="github">
+    GPL-3.0 licensed and available on GitHub.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install BlackHole">
+    Download the installer from [existential.audio](https://existential.audio/blackhole) or install via Homebrew:
+
+    ```bash
+    brew install blackhole-2ch
+    ```
+  </Step>
+  <Step title="Set BlackHole as your output">
+    Open **System Settings → Sound** and select **BlackHole 2ch** as the output device. Or configure it inside your DAW or streaming application.
+  </Step>
+  <Step title="Receive audio in another app">
+    Open the receiving application (GarageBand, Zoom, OBS, etc.) and select **BlackHole 2ch** as the input device.
+  </Step>
+  <Step title="You're routing audio">
+    Audio now flows from the sending application into the receiving application with zero additional latency.
+  </Step>
+</Steps>
+
+## Choose your version
+
+BlackHole is available in multiple channel-count variants. Install the one that matches your use case.
+
+| Version | Brew formula | Channels | Best for |
+|---|---|---|---|
+| BlackHole 2ch | `blackhole-2ch` | 2 | Stereo recording, streaming, general use |
+| BlackHole 16ch | `blackhole-16ch` | 16 | Multi-track recording, professional audio |
+| BlackHole 64ch | `blackhole-64ch` | 64 | Advanced routing, large channel counts |
+
+<Note>
+  Multiple versions can be installed simultaneously. Each appears as a separate device in Audio MIDI Setup.
+</Note>

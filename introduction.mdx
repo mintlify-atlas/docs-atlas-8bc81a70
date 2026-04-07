@@ -1,0 +1,41 @@
+---
+title: "Introduction"
+description: "BlackHole is a modern macOS virtual audio loopback driver that allows applications to pass audio to other applications with zero additional latency."
+---
+
+BlackHole is a macOS virtual audio loopback driver built on Apple's [AudioServerPlugIn API](https://developer.apple.com/documentation/audiotoolbox/audio_server_plug-in). It creates a virtual audio device that other applications can select as an input or output, allowing audio to be routed between apps without any additional latency.
+
+Rather than using a kernel extension, BlackHole operates entirely in user space as an Audio Server plug-in. Audio written to a BlackHole output is stored in a ring buffer and immediately available to any application reading from the corresponding BlackHole input — with zero additional driver latency.
+
+## Features
+
+- **Channel variants**: Pre-built packages for 2, 16, and 64 channels. Source builds also support 128 and 256 channels.
+- **Sample rates**: 8kHz, 16kHz, 24kHz, 44.1kHz, 48kHz, 88.2kHz, 96kHz, 176.4kHz, 192kHz, 352.8kHz, 384kHz, 705.6kHz, and 768kHz.
+- **Bit depth**: 32-bit float (matches macOS Core Audio's native format at the system level).
+- **Zero additional driver latency**: Audio is passed through the ring buffer without any extra delay.
+- **macOS 10.10 Yosemite and newer**: Compatible with all modern macOS releases.
+- **Universal binary**: Builds for both Intel and Apple Silicon.
+- **No kernel extensions**: No modifications to system security are required to install or run BlackHole.
+- **Customizable**: Channel count, latency, sample rates, device names, and mirror devices are all configurable at build time.
+
+## Where to find BlackHole after installing
+
+BlackHole is an audio driver, not a standard application. It does not appear in your Applications folder. After installation, find it in **Audio MIDI Setup**, **System Settings → Sound**, or any audio application's device selector.
+
+## Get started
+
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install BlackHole using the installer package or Homebrew.
+  </Card>
+  <Card title="Usage guides" icon="book-open" href="/guides/record-system-audio">
+    Route audio between applications, record system audio, and set up multi-output devices.
+  </Card>
+  <Card title="Developer guide" icon="code" href="/developer/build-and-install">
+    Build from source, customize channel counts, and integrate BlackHole into your project.
+  </Card>
+</CardGroup>
+
+<Note>
+  BlackHole is licensed under GPL-3.0. You may use it freely in any project that is also licensed under GPL-3.0. For all other uses — including proprietary or commercial applications — a separate commercial license is required. To request a license, [contact Existential Audio](mailto:devinroth@existential.audio).
+</Note>

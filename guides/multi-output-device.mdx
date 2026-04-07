@@ -1,0 +1,73 @@
+---
+title: 'Multi-Output Device Setup'
+description: 'Create a Multi-Output Device to hear audio through speakers while routing it through BlackHole simultaneously.'
+---
+
+A Multi-Output Device is a virtual audio device created in macOS's Audio MIDI Setup that combines two or more physical or virtual audio devices into a single output. When you send audio to it, macOS duplicates the signal and sends it to every device in the group at the same time.
+
+You need a Multi-Output Device when you want to **hear audio through your speakers and capture it through BlackHole at the same time**. Without one, you can only route audio to a single output — either speakers or BlackHole, not both.
+
+## Create the Multi-Output Device
+
+<Steps>
+  <Step title="Open Audio MIDI Setup">
+    Open **Finder** → **Applications** → **Utilities** → **Audio MIDI Setup**. You can also use Spotlight: press `Cmd + Space` and type "Audio MIDI Setup".
+  </Step>
+  <Step title="Add a new Multi-Output Device">
+    Click the **+** button in the bottom-left corner of the Audio Devices window. Select **Create Multi-Output Device** from the menu that appears. A new device entry will appear in the sidebar labeled "Multi-Output Device".
+  </Step>
+  <Step title="Select output devices">
+    In the right panel, check the devices you want to include. For recording system audio, check both:
+    - **Built-in Output** (or your speakers/headphones)
+    - **BlackHole 2ch** (or the channel count you installed)
+
+    Both must be enabled for audio to reach your speakers and BlackHole simultaneously.
+  </Step>
+  <Step title="Set the Master Device">
+    Arrange devices so that **Built-in Output** is at the top of the list. The topmost device becomes the **Master Device**, which acts as the clock source for the entire Multi-Output Device. All other devices sync to it.
+
+    <Note>
+      Built-in Output must be the Master Device. If BlackHole or AirPods act as the clock source, audio timing will drift and you will hear glitching over time. BlackHole 16ch cannot be used as the master device since the master must have 2 channels.
+    </Note>
+  </Step>
+  <Step title="Enable Drift Correction on non-master devices">
+    For every device in the list **except** the Master Device (Built-in Output), check the **Drift Correction** checkbox. This tells macOS to continuously adjust the timing of those devices to stay in sync with the master clock, preventing audio glitches during long sessions.
+  </Step>
+  <Step title="Set as system output">
+    Right-click the **Multi-Output Device** entry in the sidebar and select **Use This Device For Sound Output**. macOS will now send all system audio through the Multi-Output Device.
+  </Step>
+</Steps>
+
+<Warning>
+  macOS does not support changing the volume of a Multi-Output Device using the system volume slider — the slider will be greyed out or have no effect. To adjust volume, change the level of individual devices (such as Built-in Output) directly inside Audio MIDI Setup.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Audio is glitching or stuttering after a few minutes">
+    This is caused by clock drift between devices in the Multi-Output group. Enable **Drift Correction** on all devices except the Master Device. In Audio MIDI Setup, select your Multi-Output Device and check the Drift Correction box next to every non-master device (BlackHole, external interfaces, etc.).
+
+    Also confirm that **Built-in Output** is the top-listed device and is set as the Master Device. If another device is the clock source, drift correction may not fully compensate.
+  </Accordion>
+  <Accordion title="No sound is coming through speakers">
+    Verify that **Built-in Output** (or your speaker device) is checked and enabled in the Multi-Output Device list. Also confirm the Multi-Output Device is set as the active system output: right-click it in Audio MIDI Setup and check that **Use This Device For Sound Output** is selected, or verify in **System Settings → Sound → Output**.
+
+    Additionally, make sure the volume on Built-in Output is not muted inside Audio MIDI Setup — check the volume slider and mute checkbox for each individual device.
+  </Accordion>
+  <Accordion title="AirPods are not working correctly in a Multi-Output">
+    AirPods use their microphone at a lower sample rate than their playback mode, which makes them incompatible as the master clock device. If AirPods are the primary/clock device in a Multi-Output or Aggregate, timing errors will occur.
+
+    The solution is to use **Built-in Output** or **BlackHole 2ch** as the Master Device instead. Set Built-in Output at the top of the device list in your Multi-Output Device and enable Drift Correction on AirPods. Note that BlackHole 16ch cannot be used as the master device — only BlackHole 2ch qualifies.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The following apps are known to be incompatible with Multi-Output Devices and may not produce audio when a Multi-Output is set as the system output:
+
+  - Apple Podcasts
+  - Apple Messages
+  - HDHomeRun
+
+  If you use these apps, switch your system output back to Built-in Output or your regular audio device when you need to use them.
+</Note>
